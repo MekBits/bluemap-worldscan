@@ -13,7 +13,7 @@ reads the region files of the world and takes the structure starts and biomes th
 the chunks, so a marker is where the structure really is and a biome area is where the biome really
 is.
 
-It is one jar that is a BlueMap addon, a Fabric mod, a Paper/Spigot plugin and a NeoForge mod. It
+It is one jar that is a BlueMap addon, a Fabric mod, a Paper plugin and a NeoForge mod. It
 uses no Minecraft code. It needs BlueMap 5.29 or newer (it is built against BlueMap API 2.8.2) and
 the Java version BlueMap 5.29 runs on, Java 25.
 
@@ -74,7 +74,8 @@ block from the file to get the default.
 |---|---|
 | Fabric | `mods/` or `<bluemap config>/packs/` |
 | NeoForge | `mods/` or `<bluemap config>/packs/` |
-| Paper and Spigot | `plugins/` (server 26.1 or newer) or `<bluemap config>/packs/` |
+| Paper | `plugins/` (server 26.1 or newer) or `<bluemap config>/packs/` |
+| Spigot | `<bluemap config>/packs/` |
 | Forge | `<bluemap config>/packs/` |
 | BlueMap CLI | `<bluemap config>/packs/` |
 
