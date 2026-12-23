@@ -15,7 +15,7 @@ import dk.mekbits.bluemapworldscan.chunk.ChunkInfo.Kind;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Reads the structure starts and biomes of one chunk, in the layouts of Minecraft 1.13 to 26.3.
+ * Reads the structure starts and biomes of one chunk, in the layouts of Minecraft 1.13 to 26.4.
  *
  * <p>A chunk is mostly block states, light and heightmaps, none of which the addon uses, so the
  * NBT is not built as a tree: it is walked once and only the tags below are read, everything else
@@ -26,12 +26,13 @@ import org.jetbrains.annotations.Nullable;
  *
  * <p>Two layouts exist. Up to DataVersion 2841 everything sits under a {@code Level} compound; from
  * 2842 it sits in the root. Biomes are numbers per cell up to DataVersion 2831
- * ({@code Level.Biomes}) and palettes of names per section from 2832.
+ * ({@code Level.Biomes}) and palettes of names per section from 2832. From 26.4 a structure start
+ * no longer repeats its id; the key it is stored under is the id.
  *
  * <p>A structure start or biome whose id is not a valid resource location is skipped, not the
  * whole chunk: an id ends up in the stored layers and in the log, so only what Minecraft accepts
- * as an id gets through. A section whose biome palette has more than 64 names (a section holds
- * 64 biome cells) is malformed in the same way: its biomes are skipped, the rest of the chunk is kept.
+ * as an id gets through. A section whose biome palette has more than 64 names is taken as
+ * malformed in the same way: its biomes are skipped, the rest of the chunk is kept.
  */
 public final class ChunkReader {
 
@@ -40,9 +41,11 @@ public final class ChunkReader {
 
     private static final int FIRST_1_13_DATA_VERSION = 1466;
     private static final int FIRST_PALETTE_BIOMES_DATA_VERSION = 2832;
+    /** Minecraft 26.3, the last version that writes a structure start's id inside the start. */
+    private static final int LAST_START_ID_DATA_VERSION = 5023;
     private static final int NO_POSITION = Integer.MIN_VALUE;
     private static final int BOX_LENGTH = 6;
-    /** A section's biomes are 4x4x4 cells, so a palette of more than 64 names is not one the game writes. */
+    /** A section has 64 biome cells up to 26.3; more biomes than that in one section is not a real chunk. */
     static final int MAX_BIOME_PALETTE = 64;
     /** The placeholder id old chunks store for every structure type that has no start in them. */
     private static final String INVALID_START = "INVALID";
@@ -318,8 +321,8 @@ public final class ChunkReader {
             in.readName();
             String key = in.nameAsString();
             Start start = type == NbtInput.COMPOUND ? start(in) : null;
-            // A start without an id or a piece with a box gives no structure, so it is not kept.
-            if (start != null && start.id() != null && !start.pieces().isEmpty()) {
+            // A start without a piece with a box gives no structure, so it is not kept.
+            if (start != null && !start.pieces().isEmpty()) {
                 starts.put(key, start);
             } else if (start != null) {
                 starts.remove(key);
@@ -417,11 +420,12 @@ public final class ChunkReader {
 
     /**
      * One structure start, or null when it is not one the game would load: the placeholder old
-     * chunks store for structures without a start, a start without an id, or one without a piece
+     * chunks store for structures without a start, a start of 26.3 or older without an id, or one without a piece
      * that has a bounding box, or one whose id is not a valid resource location.
      */
     private static @Nullable FoundStructure readStart(String key, Start start, int dataVersion) {
-        if (start.id() == null || start.id().equals(INVALID_START)) {
+        boolean missingId = start.id() == null && dataVersion <= LAST_START_ID_DATA_VERSION;
+        if (missingId || INVALID_START.equals(start.id())) {
             return null;
         }
 

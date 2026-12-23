@@ -1,7 +1,7 @@
 # Modrinth listing
 
 The values for the project form. [description.md](description.md) is the project description and
-[version-1.3.0.md](version-1.3.0.md) the version changelog.
+[version-1.3.1.md](version-1.3.1.md) the version changelog.
 
 ## Project
 
@@ -17,25 +17,22 @@ The values for the project form. [description.md](description.md) is the project
 | Issues | https://github.com/MekBits/bluemap-worldscan/issues |
 | Wiki | https://github.com/MekBits/bluemap-worldscan#readme |
 
-## Version 1.3.0
+## Version 1.3.1
 
 | Field | Value |
 |---|---|
-| Version number | `1.3.0` |
-| Title | BlueMap World Scan 1.3.0 |
+| Version number | `1.3.1` |
+| Title | BlueMap World Scan 1.3.1 |
 | Release channel | Release |
-| File | `bluemap-worldscan-1.3.0.jar` from the GitHub release `v1.3.0` |
-| Game versions | 26.1, 26.1.1, 26.1.2, 26.2, 26.3 |
+| File | `bluemap-worldscan-1.3.1.jar` from the GitHub release `v1.3.1` |
+| Game versions | 26.1, 26.1.1, 26.1.2, 26.2, 26.3, 26.4, 26.4.1 |
 | Loaders | Fabric, NeoForge, Paper |
 | Dependencies | [BlueMap](https://modrinth.com/plugin/bluemap), required |
-
-26.4 is left out: the addon has not been run against a 26.4 world, and it has no colour of its own
-for the new Ice Caves biome.
 
 ## Loaders
 
 The jar was run as a Fabric mod, a NeoForge mod and a Paper plugin on Minecraft 26.3 with BlueMap
-5.29.
+5.29, and on Minecraft 26.4.1 with BlueMap 5.31.
 
 - Do not tick Forge. Modrinth would accept the jar, but on Forge it works only from BlueMap's
   `packs` folder.

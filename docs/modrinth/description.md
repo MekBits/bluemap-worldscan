@@ -8,7 +8,7 @@ It reads the region files of your world. It does not calculate anything from the
 - A popup on each structure marker with its name and block coordinates.
 - Icons made from the vanilla textures.
 - Incremental scans: the first scan reads every chunk, later scans read only new and changed chunks. A scan runs when BlueMap starts or reloads, not while the server runs.
-- Chunks from Minecraft 1.13 to 26.3. Chunks saved before 1.13 are counted, not read.
+- Chunks from Minecraft 1.13 to 26.4. Chunks saved before 1.13 are counted, not read.
 - Read-only access to the world. It takes no locks, so the server can keep running.
 
 ## Requirements

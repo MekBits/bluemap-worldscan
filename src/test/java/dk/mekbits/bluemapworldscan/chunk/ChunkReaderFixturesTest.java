@@ -177,11 +177,26 @@ class ChunkReaderFixturesTest {
         assertNull(monument.endShipBox());
     }
 
+    @Test
+    void aVillageSavedByMinecraft264IsReadThoughItsStartHasNoId() throws IOException {
+        ChunkInfo chunk = read("overworld-26.4-struct-village_plains-dv5141-c.-48.-61");
+
+        assertEquals(List.of("minecraft:village_plains"), structureIds(chunk));
+    }
+
+    @Test
+    void anUnfinishedChunkOfMinecraft264HasItsIceCaves() throws IOException {
+        ChunkInfo chunk = read("overworld-26.4-protobio-dv5141-cave-c.9.-2");
+
+        assertTrue(chunk.biomes().contains("minecraft:ice_caves"), chunk.biomes().toString());
+        assertEquals(Set.of(), chunk.unknownBiomeIds());
+    }
+
     /** Every fixture reads, sits where its file name says, and holds ids the tables know. */
     @Test
     void everyFixtureReadsAtItsNamedPositionWithKnownIds() throws IOException {
         List<String> names = ChunkFixtures.names();
-        assertEquals(209, names.size());
+        assertEquals(211, names.size());
 
         for (String name : names) {
             Matcher matcher = FIXTURE_NAME.matcher(name);

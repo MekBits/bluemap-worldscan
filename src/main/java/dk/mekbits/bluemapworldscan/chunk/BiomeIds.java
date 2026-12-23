@@ -9,7 +9,7 @@ import org.jetbrains.annotations.Nullable;
  * Turns the biome ids stored in a chunk into the current Minecraft ids.
  *
  * <p>Chunks below DataVersion 2832 store a number per 4x4(x4) cell; later ones store names in a
- * palette. Names and numbers are brought to the names of Minecraft 26.3 with the renames that
+ * palette. Names and numbers are brought to the names of Minecraft 26.4 with the renames that
  * Minecraft's data fixers apply after the chunk's DataVersion. The tables are id pairs only; the
  * numeric ones are the biome ids valid at DataVersion 2831, checked against Minecraft 26.3's client
  * jar.
@@ -156,7 +156,7 @@ public final class BiomeIds {
 
     private static final Map<String, String> DEEP_WARM_OCEAN = Map.of("minecraft:deep_warm_ocean", "minecraft:warm_ocean");
 
-    /** The biomes of Minecraft 26.3 (its {@code data/minecraft/worldgen/biome}), also the minecraft.wiki's list. */
+    /** The biomes of Minecraft 26.4 (its {@code data/minecraft/worldgen/biome}), also the minecraft.wiki's list. */
     private static final Set<String> KNOWN = Set.of(
             "minecraft:badlands", "minecraft:bamboo_jungle", "minecraft:basalt_deltas",
             "minecraft:beach", "minecraft:birch_forest", "minecraft:cherry_grove",
@@ -167,7 +167,7 @@ public final class BiomeIds {
             "minecraft:end_highlands", "minecraft:end_midlands", "minecraft:eroded_badlands",
             "minecraft:flower_forest", "minecraft:forest", "minecraft:frozen_ocean",
             "minecraft:frozen_peaks", "minecraft:frozen_river", "minecraft:grove",
-            "minecraft:ice_spikes", "minecraft:jagged_peaks", "minecraft:jungle",
+            "minecraft:ice_caves", "minecraft:ice_spikes", "minecraft:jagged_peaks", "minecraft:jungle",
             "minecraft:lukewarm_ocean", "minecraft:lush_caves", "minecraft:mangrove_swamp",
             "minecraft:meadow", "minecraft:mushroom_fields", "minecraft:nether_wastes",
             "minecraft:ocean", "minecraft:old_growth_birch_forest", "minecraft:old_growth_pine_taiga",
@@ -192,7 +192,7 @@ public final class BiomeIds {
      * @param name the palette name of a chunk from DataVersion 2832, or null for a numeric id
      * @param numericId the id stored in a chunk below DataVersion 2832; ignored when {@code name} is set
      * @param dataVersion the DataVersion of the chunk
-     * @return the id in Minecraft 26.3's naming; a name not in the tables is passed through
+     * @return the id in Minecraft 26.4's naming; a name not in the tables is passed through
      *     (namespaced); null for a numeric id the table does not hold
      */
     public static @Nullable String current(@Nullable String name, int numericId, int dataVersion) {
@@ -203,12 +203,12 @@ public final class BiomeIds {
         return legacy == null ? null : renamed(legacy, NUMERIC_TABLE_DATA_VERSION);
     }
 
-    /** Whether the id is a biome of Minecraft 26.3. */
+    /** Whether the id is a biome of Minecraft 26.4. */
     public static boolean known(String id) {
         return KNOWN.contains(id);
     }
 
-    /** The biomes of Minecraft 26.3. */
+    /** The biomes of Minecraft 26.4. */
     public static Set<String> knownIds() {
         return KNOWN;
     }

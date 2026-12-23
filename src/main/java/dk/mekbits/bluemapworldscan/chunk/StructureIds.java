@@ -43,7 +43,7 @@ public final class StructureIds {
             Map.entry("swamp_hut", "minecraft:swamp_hut"),
             Map.entry("village", "minecraft:village_plains"));
 
-    /** The structures of Minecraft 26.3 except the abandoned camps (its {@code data/minecraft/worldgen/structure}). */
+    /** The structures of Minecraft 26.4 except the abandoned camps (its {@code data/minecraft/worldgen/structure}). */
     private static final List<String> STRUCTURES = List.of(
             "ancient_city", "bastion_remnant", "buried_treasure", "desert_pyramid", "end_city", "fortress",
             "igloo", "jungle_pyramid", "mansion", "mineshaft", "mineshaft_mesa", "monument", "nether_fossil",
@@ -86,7 +86,7 @@ public final class StructureIds {
         return legacy != null ? legacy : ResourceNames.qualified(lowerCased);
     }
 
-    /** Whether the id is a structure of Minecraft 26.3. */
+    /** Whether the id is a structure of Minecraft 26.4. */
     public static boolean known(String id) {
         return KNOWN.contains(id);
     }

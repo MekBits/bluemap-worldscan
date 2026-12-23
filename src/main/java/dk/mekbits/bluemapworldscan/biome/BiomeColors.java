@@ -6,10 +6,10 @@ import java.util.Map;
 /**
  * The fill colour of each biome area on the map.
  *
- * <p>The table covers the 67 biomes of Minecraft 26.3, in the colours a player associates with
+ * <p>The table covers the 68 biomes of Minecraft 26.4, in the colours a player associates with
  * them (water blues, sand yellow, nether red, end purple), kept apart from each other so that two
  * neighbouring biomes can be told apart; {@code BiomeColorsTest} checks both. A biome that is not
- * in the table (a datapack's, or one added after 26.3) gets a colour derived from its id, which is
+ * in the table (a datapack's, or one added after 26.4) gets a colour derived from its id, which is
  * the same on every instance and in every run.
  */
 public final class BiomeColors {
@@ -79,6 +79,7 @@ public final class BiomeColors {
             Map.entry("minecraft:lush_caves", 0xA0E83C),
             Map.entry("minecraft:deep_dark", 0x004D40),
             Map.entry("minecraft:sulfur_caves", 0xE8D020),
+            Map.entry("minecraft:ice_caves", 0xB3F0FF),
             // Nether
             Map.entry("minecraft:nether_wastes", 0x7A2B2B),
             Map.entry("minecraft:soul_sand_valley", 0x6E5F52),
