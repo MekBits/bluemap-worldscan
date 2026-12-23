@@ -6,11 +6,15 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
+import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class AddonFolderTest {
 
@@ -19,8 +23,30 @@ class AddonFolderTest {
 
     @Test
     void theFolderOfAJarInPacksIsItsSiblingBesidePacks() {
-        assertEquals(Path.of("/x/bluemap-worldscan").toAbsolutePath(),
-                AddonFolder.fromJar(Path.of("/x/packs/a.jar")).toAbsolutePath());
+        URI jar = folder.resolve("packs").resolve("a.jar").toUri();
+
+        assertEquals(Optional.of(folder.resolve("bluemap-worldscan").toAbsolutePath()), AddonFolder.besidePacks(jar));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"mods", "plugins"})
+    void aJarOutsidePacksHasNoFolderBesideIt(String jarFolder) {
+        URI jar = folder.resolve(jarFolder).resolve("a.jar").toUri();
+
+        assertEquals(Optional.empty(), AddonFolder.besidePacks(jar));
+    }
+
+    @Test
+    void aJarThatIsNotAFileHasNoFolderBesideIt() {
+        URI jar = URI.create("union:/server/packs/a.jar%23123!/");
+
+        assertEquals(Optional.empty(), AddonFolder.besidePacks(jar));
+    }
+
+    @Test
+    void theFolderOfABlueMapConfigFolderIsInsideIt() {
+        assertEquals(Path.of("config", "bluemap", "bluemap-worldscan").toAbsolutePath(),
+                AddonFolder.in(Path.of("config", "bluemap")));
     }
 
     @Test

@@ -16,6 +16,14 @@ repositories {
         }
         filter { includeModule("de.bluecolored", "bluemap-api") }
     }
+    exclusiveContent {
+        forRepository { maven("https://repo.papermc.io/repository/maven-public/") }
+        filter { includeModule("io.papermc.paper", "paper-api") }
+    }
+    exclusiveContent {
+        forRepository { maven("https://maven.neoforged.net/releases") }
+        filter { includeGroupAndSubgroups("net.neoforged") }
+    }
 }
 
 configurations.named("runtimeClasspath") {
@@ -27,6 +35,11 @@ dependencies {
     compileOnly("de.bluecolored:bluemap-api:2.8.2")
     compileOnly("com.flowpowered:flow-math:1.0.3")
     compileOnly("org.jetbrains:annotations:26.1.0")
+    // Only what the plugin and NeoForge entrypoints compile against; the servers bring the rest.
+    compileOnly("io.papermc.paper:paper-api:26.1.2.build.74-stable") { isTransitive = false }
+    compileOnly("net.kyori:adventure-key:5.2.0") { isTransitive = false }
+    compileOnly("net.neoforged.fancymodloader:loader:11.0.17") { isTransitive = false }
+    compileOnly("net.neoforged:mergetool:2.0.0:api") { isTransitive = false }
 
     implementation("net.kyori:adventure-nbt:5.2.0")
     implementation("at.yawk.lz4:lz4-java:1.10.1")
@@ -49,7 +62,8 @@ tasks.withType<JavaCompile>().configureEach {
 
 tasks.processResources {
     inputs.property("version", project.version.toString())
-    filesMatching("bluemap.addon.json") {
+    filesMatching(listOf("bluemap.addon.json", "fabric.mod.json", "META-INF/neoforge.mods.toml", "plugin.yml",
+            "dk/mekbits/bluemapworldscan/version.txt")) {
         expand("version" to project.version.toString())
     }
 }

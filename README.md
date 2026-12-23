@@ -13,9 +13,9 @@ reads the region files of the world and takes the structure starts and biomes th
 the chunks, so a marker is where the structure really is and a biome area is where the biome really
 is.
 
-It is one jar, with no Minecraft or loader dependency. It works as a BlueMap addon in the server
-mods and plugins and in the BlueMap CLI. It is built for BlueMap 5.29 (BlueMap API 2.8.2) and
-needs the Java version BlueMap 5.29 runs on, Java 25.
+It is one jar that is a BlueMap addon, a Fabric mod, a Paper/Spigot plugin and a NeoForge mod. It
+uses no Minecraft code. It needs BlueMap 5.29 or newer (it is built against BlueMap API 2.8.2) and
+the Java version BlueMap 5.29 runs on, Java 25.
 
 ## What it does
 
@@ -66,17 +66,30 @@ block from the file to get the default.
    Do this before the jar goes in. A missing config is written with `scan` on, and the first start
    would begin a full scan, in the game server's JVM if that is where BlueMap runs, and as a
    second scanner on the storage.
-2. Put `bluemap-worldscan-<version>.jar` in `<bluemap config>/packs/`.
+2. Put `bluemap-worldscan-<version>.jar` in one of the folders below. It needs BlueMap 5.29 or
+   newer.
 3. Start BlueMap.
+
+| Setup | Where the jar goes |
+|---|---|
+| Fabric | `mods/` or `<bluemap config>/packs/` |
+| NeoForge | `mods/` or `<bluemap config>/packs/` |
+| Paper and Spigot | `plugins/` (server 26.1 or newer) or `<bluemap config>/packs/` |
+| Forge | `<bluemap config>/packs/` |
+| BlueMap CLI | `<bluemap config>/packs/` |
 
 `<bluemap config>` is BlueMap's config folder: `config/bluemap/` for the Fabric, Forge and NeoForge
 mods, `plugins/BlueMap/` for the Paper and Spigot plugin, `/app/config/` in the BlueMap CLI
-container. The addon keeps its own files in `bluemap-worldscan/` next to `packs/`, not inside it,
-because BlueMap treats every file in `packs/` as a resource pack.
+container. The addon folder is `<bluemap config>/bluemap-worldscan/` for every install style, so
+moving the jar keeps the config and the scan state. It is next to `packs/`, not inside it, because
+BlueMap treats every file in `packs/` as a resource pack.
 
-**To update, replace the jar. Never leave two versions in `packs/`.** BlueMap fails to start when
-two jars have the same addon id. Then restart the whole server or CLI process: `/bluemap reload`
-does not load a new version of an addon that is already loaded.
+Install the jar in one place. When you move it from `packs/` to `mods/` or `plugins/`, delete the
+old jar in `packs/`; if the jar is in both, one of the two runs.
+
+**To update, replace the jar. Never leave two versions in `packs/`, `mods/` or `plugins/`.** BlueMap
+fails to start when two jars in `packs/` have the same addon id. Then restart the whole server or
+CLI process: `/bluemap reload` does not load a new version of an addon that is already loaded.
 
 ### The addon folder
 

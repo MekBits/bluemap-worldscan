@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "bluemap_worldscan",
+  "version": "${version}",
+  "name": "BlueMap WorldScan",
+  "description": "Shows the structures and biomes stored in the world's chunks as BlueMap layers.",
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dk.mekbits.bluemapworldscan.WorldScanAddon::startAsMod"]
+  },
+  "depends": {
+    "java": ">=25",
+    "bluemap": ">=5.29"
+  }
+}

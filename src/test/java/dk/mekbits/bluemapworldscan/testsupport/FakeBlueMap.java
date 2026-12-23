@@ -55,6 +55,16 @@ public final class FakeBlueMap extends BlueMapAPI {
         this.worlds = List.of(worlds);
     }
 
+    /** Makes this the running BlueMap, which calls the registered enable listeners. */
+    public void enable() throws Exception {
+        registerInstance(this);
+    }
+
+    /** Ends it, which calls the registered disable listeners. */
+    public void disable() throws Exception {
+        unregisterInstance(this);
+    }
+
     @Override
     public RenderManager getRenderManager() {
         throw new UnsupportedOperationException();

@@ -1,20 +1,20 @@
 package dk.mekbits.bluemapworldscan.config;
 
 import java.io.IOException;
-import java.net.URISyntaxException;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Optional;
 import java.util.UUID;
 
-import dk.mekbits.bluemapworldscan.WorldScanAddon;
 import dk.mekbits.bluemapworldscan.util.Sha1;
 
 /**
- * The folder the addon keeps its own files in: {@code bluemap-worldscan/} beside BlueMap's
- * {@code packs/} folder. BlueMap treats every file in {@code packs/} as a resource pack and its API
- * offers no folder for addons, so the folder is found from the location of the addon's jar.
+ * The folder the addon keeps its own files in: {@code bluemap-worldscan/} in BlueMap's config folder,
+ * beside {@code packs/}, whose every file BlueMap treats as a resource pack. BlueMap's API offers no
+ * folder for addons, so it is worked out from the jar in {@code packs/} or from the platform.
  *
  * <p>It holds {@code config.json}, the {@code reset} file, {@code scanner-id}, {@code state/} (the
  * scan state per world) and {@code client-jar/} (the Minecraft client jar the icons are made from).
@@ -32,20 +32,18 @@ public final class AddonFolder {
     private AddonFolder() {
     }
 
-    /** The folder of the running addon, from the jar that holds {@link WorldScanAddon}. */
-    public static Path resolve() {
-        try {
-            var location = WorldScanAddon.class.getProtectionDomain().getCodeSource().getLocation();
-            return fromJar(Path.of(location.toURI()));
-        } catch (URISyntaxException | RuntimeException e) {
-            throw new IllegalStateException("cannot find the jar the addon was loaded from", e);
-        }
+    /** The addon folder in BlueMap's config folder, as an absolute path. */
+    public static Path in(Path blueMapConfig) {
+        return blueMapConfig.resolve(FOLDER_NAME).toAbsolutePath();
     }
 
-    /** The addon folder for a jar in {@code <bluemap config>/packs/}: {@code <bluemap config>/bluemap-worldscan}. */
-    public static Path fromJar(Path jar) {
-        Path packs = jar.toAbsolutePath().getParent();
-        return packs.resolveSibling(FOLDER_NAME);
+    /** The addon folder for a jar in {@code <bluemap config>/packs/}; empty for a jar anywhere else. */
+    public static Optional<Path> besidePacks(URI jar) {
+        if (!"file".equals(jar.getScheme())) {
+            return Optional.empty();
+        }
+        Path packs = Path.of(jar).getParent();
+        return packs != null && packs.endsWith("packs") ? Optional.of(in(packs.getParent())) : Optional.empty();
     }
 
     /**

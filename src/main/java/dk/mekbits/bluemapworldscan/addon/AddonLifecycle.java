@@ -11,6 +11,7 @@ import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.function.Consumer;
 
 import de.bluecolored.bluemap.api.BlueMapAPI;
 import de.bluecolored.bluemap.api.BlueMapWorld;
@@ -47,6 +48,9 @@ public final class AddonLifecycle {
     private final ScheduledThreadPoolExecutor worker = newWorker();
     private final LayerPublisher publisher = new LayerPublisher();
     private final ClientAssetIcons icons;
+    // Kept because BlueMap unregisters a listener by identity.
+    private final Consumer<BlueMapAPI> enableListener = this::onEnable;
+    private final Consumer<BlueMapAPI> disableListener = this::onDisable;
 
     private volatile CancellationToken scanCancel = new CancellationToken();
     private volatile Future<?> lastEnable = CompletableFuture.completedFuture(null);
@@ -71,8 +75,20 @@ public final class AddonLifecycle {
 
     /** Listens for BlueMap's enable and disable; the enable listener runs at once when BlueMap is already enabled. */
     public void register() {
-        BlueMapAPI.onEnable(this::onEnable);
-        BlueMapAPI.onDisable(this::onDisable);
+        BlueMapAPI.onEnable(enableListener);
+        BlueMapAPI.onDisable(disableListener);
+    }
+
+    /**
+     * Ends the addon for good, for a platform that unloads it before BlueMap disables: stops listening,
+     * stops a running scan as a disable does, and ends the worker. The marker sets stay on the maps.
+     */
+    public void stop() {
+        BlueMapAPI.unregisterListener(enableListener);
+        BlueMapAPI.unregisterListener(disableListener);
+        stopScan();
+        // Not shutdownNow: an interrupt closes a region file channel in the middle of a read.
+        worker.shutdown();
     }
 
     /** Stops a running scan; the JVM's shutdown hook calls it. */
@@ -97,6 +113,11 @@ public final class AddonLifecycle {
             awaitEnableTask();
             return;
         }
+        stopScan();
+    }
+
+    /** Cancels the scan and the refresh, and waits at most five seconds for the scan to stop. */
+    private void stopScan() {
         synchronized (this) {
             scanCancel.cancel();
             cancelRefresh();
