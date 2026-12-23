@@ -22,7 +22,7 @@ the Java version BlueMap 5.29 runs on, Java 25.
 - **Reads region files, read-only.** It opens them for reading, takes no locks and never writes
   into the world folder. The game server can keep running. A chunk that is caught while the game
   writes it is not taken, and is read again on the next scan.
-- **Reads chunks from Minecraft 1.13 to 26.3.** That covers the chunk layouts before and after
+- **Reads chunks from Minecraft 1.13 to 26.4.** That covers the chunk layouts before and after
   1.18. Structures and biomes saved by older versions show under the ids the current game gives
   them (an old `Village` start is a village, an old `mountains` biome is `windswept_hills`). Chunks
   older than 1.13 are counted, not read (see [Old chunks](#old-chunks)).
@@ -91,6 +91,10 @@ old jar in `packs/`; if the jar is in both, one of the two runs.
 **To update, replace the jar. Never leave two versions in `packs/`, `mods/` or `plugins/`.** BlueMap
 fails to start when two jars in `packs/` have the same addon id. Then restart the whole server or
 CLI process: `/bluemap reload` does not load a new version of an addon that is already loaded.
+
+**Minecraft 26.4:** version 1.3.0 and older show no structures from chunks that 26.4 saved. If one of
+them scanned such a world, create an empty `reset` file in the addon folder after the update, so the
+next scan reads every chunk again.
 
 ### The addon folder
 
@@ -258,14 +262,14 @@ name (a datapack's, or one newer than the client jar) is named from its id, as "
 - Only chunks whose biomes have been generated count. A chunk at the edge of the generated land
   that is still half built does not show as plains.
 - An area is drawn at height 63, through the terrain, in a colour of the biome at 45 % opacity with
-  a line in the same colour. The colours are fixed for the 67 biomes of Minecraft 26.3 (blues for
+  a line in the same colour. The colours are fixed for the 68 biomes of Minecraft 26.4 (blues for
   the oceans, yellow for beaches and deserts, red for the nether, purple for the end); a biome that
   is not in the table gets a colour worked out from its id. Areas are not listed in the sidebar,
   only the layer is.
 - The Nether and End maps show the biomes of their own dimensions.
 - Biomes saved by older Minecraft versions show under their current names.
 
-These are the ids of the 67 biomes of Minecraft 26.3, for `biomes.shown` and `biomes.disabled`.
+These are the ids of the 68 biomes of Minecraft 26.4, for `biomes.shown` and `biomes.disabled`.
 A datapack's biome goes in with its namespace, as `some_pack:crystal_caves`.
 
 | Kind | Biome ids |
@@ -274,7 +278,7 @@ A datapack's biome goes in with its namespace, as `some_pack:crystal_caves`.
 | Mountains | `windswept_hills`, `windswept_forest`, `windswept_gravelly_hills`, `meadow`, `grove`, `snowy_slopes`, `jagged_peaks`, `frozen_peaks`, `stony_peaks` |
 | Shores, rivers, mushrooms | `mushroom_fields`, `beach`, `snowy_beach`, `stony_shore`, `river`, `frozen_river` |
 | Oceans | `ocean`, `deep_ocean`, `cold_ocean`, `deep_cold_ocean`, `lukewarm_ocean`, `deep_lukewarm_ocean`, `warm_ocean`, `frozen_ocean`, `deep_frozen_ocean` |
-| Caves | `dripstone_caves`, `lush_caves`, `deep_dark`, `sulfur_caves` |
+| Caves | `dripstone_caves`, `lush_caves`, `deep_dark`, `sulfur_caves`, `ice_caves` |
 | Nether | `nether_wastes`, `soul_sand_valley`, `crimson_forest`, `warped_forest`, `basalt_deltas` |
 | End | `the_end`, `small_end_islands`, `end_highlands`, `end_midlands`, `end_barrens`, `the_void` |
 

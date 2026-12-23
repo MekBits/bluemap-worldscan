@@ -17,8 +17,8 @@ class BiomeColorsTest {
     private static final double MIN_DISTANCE = 40;
 
     @Test
-    void everyBiomeOfMinecraft263HasAColourOfItsOwn() {
-        assertEquals(67, BiomeIds.knownIds().size());
+    void everyBiomeOfMinecraft264HasAColourOfItsOwn() {
+        assertEquals(68, BiomeIds.knownIds().size());
         for (String id : BiomeIds.knownIds()) {
             assertTrue(BiomeColors.known(id), id);
         }

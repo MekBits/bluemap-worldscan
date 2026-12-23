@@ -389,6 +389,34 @@ class ChunkReaderSyntheticTest {
     }
 
     @Test
+    void aStartWithoutAnIdSavedAfterMinecraft263IsReadByItsKey_synthetic() throws IOException {
+        CompoundBinaryTag chunk = rootLayout(5141)
+                .put("structures", CompoundBinaryTag.builder()
+                        .put("starts", starts("minecraft:igloo", startWithoutId(piece(null, 0, 60, 0, 7, 70, 7))))
+                        .build())
+                .build();
+
+        assertEquals(List.of("minecraft:igloo"), structureIds(read(chunk)));
+    }
+
+    @Test
+    void aStartWithoutAnIdSavedByMinecraft263IsSkipped_synthetic() throws IOException {
+        CompoundBinaryTag chunk = rootLayout(5023)
+                .put("structures", CompoundBinaryTag.builder()
+                        .put("starts", starts("minecraft:igloo", startWithoutId(piece(null, 0, 60, 0, 7, 70, 7))))
+                        .build())
+                .build();
+
+        assertEquals(List.of(), structureIds(read(chunk)));
+    }
+
+    private static CompoundBinaryTag startWithoutId(CompoundBinaryTag piece) {
+        return CompoundBinaryTag.builder()
+                .put("Children", ListBinaryTag.builder(BinaryTagTypes.COMPOUND).add(piece).build())
+                .build();
+    }
+
+    @Test
     void aChunkWithoutPositionTagsHasNoPosition_synthetic() throws IOException {
         ChunkInfo info = read(CompoundBinaryTag.builder().putInt("DataVersion", 4903).putString("Status", "minecraft:full").build());
 
