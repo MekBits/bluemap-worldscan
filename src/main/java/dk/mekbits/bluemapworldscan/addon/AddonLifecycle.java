@@ -11,6 +11,7 @@ import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.function.Consumer;
 
 import de.bluecolored.bluemap.api.BlueMapAPI;
 import de.bluecolored.bluemap.api.BlueMapWorld;
@@ -47,11 +48,15 @@ public final class AddonLifecycle {
     private final ScheduledThreadPoolExecutor worker = newWorker();
     private final LayerPublisher publisher = new LayerPublisher();
     private final ClientAssetIcons icons;
+    // Kept because BlueMap unregisters a listener by identity.
+    private final Consumer<BlueMapAPI> enableListener = this::onEnable;
+    private final Consumer<BlueMapAPI> disableListener = this::onDisable;
 
     private volatile CancellationToken scanCancel = new CancellationToken();
     private volatile Future<?> lastEnable = CompletableFuture.completedFuture(null);
     private volatile boolean commandLine;
     private @Nullable ScheduledFuture<?> refresh;
+    private boolean stopped;
 
     public AddonLifecycle(Path folder, String addonVersion) {
         this(folder, addonVersion, TimeUnit.MINUTES,
@@ -71,8 +76,23 @@ public final class AddonLifecycle {
 
     /** Listens for BlueMap's enable and disable; the enable listener runs at once when BlueMap is already enabled. */
     public void register() {
-        BlueMapAPI.onEnable(this::onEnable);
-        BlueMapAPI.onDisable(this::onDisable);
+        BlueMapAPI.onEnable(enableListener);
+        BlueMapAPI.onDisable(disableListener);
+    }
+
+    /**
+     * Ends the addon for good, for a platform that unloads it before BlueMap disables: stops listening,
+     * stops a running scan as a disable does, and ends the worker. The marker sets stay on the maps.
+     */
+    public void stop() {
+        BlueMapAPI.unregisterListener(enableListener);
+        BlueMapAPI.unregisterListener(disableListener);
+        synchronized (this) {
+            stopped = true;
+        }
+        stopScan();
+        // Not shutdownNow: an interrupt closes a region file channel in the middle of a read.
+        worker.shutdown();
     }
 
     /** Stops a running scan; the JVM's shutdown hook calls it. */
@@ -84,7 +104,12 @@ public final class AddonLifecycle {
         scanCancel.cancel();
     }
 
-    void onEnable(BlueMapAPI api) {
+    // Synchronized so that stop() waits for an enable under way: Paper closes the addon's classloader after it.
+    synchronized void onEnable(BlueMapAPI api) {
+        // BlueMap copies its listeners before it calls them, so an enable can arrive after stop().
+        if (stopped) {
+            return;
+        }
         commandLine = isCommandLine(api);
         List<CapturedWorld> worlds = capture(api);
         CancellationToken cancel = new CancellationToken();
@@ -97,6 +122,11 @@ public final class AddonLifecycle {
             awaitEnableTask();
             return;
         }
+        stopScan();
+    }
+
+    /** Cancels the scan and the refresh, and waits at most five seconds for the scan to stop. */
+    private void stopScan() {
         synchronized (this) {
             scanCancel.cancel();
             cancelRefresh();

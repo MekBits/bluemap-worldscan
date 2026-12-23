@@ -494,6 +494,61 @@ class AddonLifecycleTest {
     }
 
     @Test
+    void stopCancelsARunningScanAndReturnsWithinTheWait() throws IOException {
+        InMemoryBlueMapMap map = new InMemoryBlueMapMap("overworld");
+        FakeBlueMap plugin = api(true, TestWorlds.withChunks(temp.resolve("world"), 400), map);
+        AddonLifecycle lifecycle = lifecycle(addonFolder("addon", "{\"maxChunksPerSecond\": 20}"));
+
+        try (LogCapture log = new LogCapture()) {
+            lifecycle.onEnable(plugin);
+            Await.until("the scan to start", () -> log.messages(Level.INFO).stream()
+                    .anyMatch(message -> message.contains("scanning world")));
+            long start = System.nanoTime();
+
+            lifecycle.stop();
+
+            assertTrue(Duration.ofNanos(System.nanoTime() - start).toSeconds() < 5, "the scan of 20 s was not waited for");
+            assertTrue(log.messages(Level.INFO).stream().anyMatch(message -> message.contains("the scan was cancelled")),
+                    log.messages(Level.INFO).toString());
+        }
+        assertTrue(map.storage().names().isEmpty());
+    }
+
+    @Test
+    void aBlueMapEnableAfterStopStartsNothing() throws Exception {
+        Path folder = addonFolder("addon", null);
+        InMemoryBlueMapMap map = new InMemoryBlueMapMap("overworld");
+        FakeBlueMap plugin = api(true, TestWorlds.withMonument(temp.resolve("world")), map);
+        AddonLifecycle lifecycle = lifecycle(folder);
+        lifecycle.register();
+        lifecycle.stop();
+
+        try {
+            plugin.enable();
+        } finally {
+            plugin.disable();
+        }
+
+        assertEquals(Set.of(), listing(folder));
+        assertTrue(map.getMarkerSets().isEmpty());
+    }
+
+    @Test
+    void anEnableThatBlueMapDeliversAfterStopStartsNothing() throws Exception {
+        Path folder = addonFolder("addon", null);
+        InMemoryBlueMapMap map = new InMemoryBlueMapMap("overworld");
+        FakeBlueMap plugin = api(true, TestWorlds.withMonument(temp.resolve("world")), map);
+        AddonLifecycle lifecycle = lifecycle(folder);
+        lifecycle.stop();
+
+        lifecycle.onEnable(plugin);
+
+        assertFalse(plugin.worldsWereRead(), "a stopped addon does not touch BlueMap");
+        assertEquals(Set.of(), listing(folder));
+        assertTrue(map.getMarkerSets().isEmpty());
+    }
+
+    @Test
     void theCommandLineWaitsForTheScanSoThatItsFinalSaveHoldsTheLayers() throws IOException {
         InMemoryBlueMapMap map = new InMemoryBlueMapMap("overworld");
         FakeBlueMap commandLine = api(false, TestWorlds.withChunks(temp.resolve("world"), 60), map);

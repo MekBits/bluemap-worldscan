@@ -1,0 +1,7 @@
+name: BlueMapWorldScan
+version: '${version}'
+main: dk.mekbits.bluemapworldscan.WorldScanPlugin
+api-version: '26.1'
+# A hard dependency: Paper shares BlueMap's libraries only with declared dependants.
+depend: [BlueMap]
+description: Shows the structures and biomes stored in the world's chunks as BlueMap layers.

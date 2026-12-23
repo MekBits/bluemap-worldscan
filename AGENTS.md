@@ -2,6 +2,8 @@
 
 A BlueMap addon that reads the region files of a Minecraft world and shows the structures and
 biomes stored in its chunks as BlueMap layers. One shaded jar, Java 25, BlueMap API 2.8.2, Gradle.
+The jar is also a Fabric mod (`WorldScanAddon::startAsMod`), a Paper/Spigot plugin
+(`WorldScanPlugin`) and a NeoForge mod (`WorldScanNeoForgeMod`).
 `README.md` is the user documentation and describes the behaviour; keep it in step with the code.
 Cross-repo rules: the `mekbits:workspace` skill.
 
@@ -38,6 +40,8 @@ they are registered in `build.gradle.kts`.
 - Committed chunk fixtures hold only the tags the addon reads (`FixtureHygieneTest`); add new ones
   with `reduceFixtures`, never as raw chunks of a private world.
 - A test that opens a `RegionFile` closes it, or Windows cannot delete the test's temp folder.
+- `WorldScanAddon` never refers to a plugin or mod loader class, `WorldScanPlugin` and
+  `WorldScanNeoForgeMod` included: the BlueMap CLI has neither API.
 
 ## Read before the task
 
@@ -50,7 +54,9 @@ they are registered in `build.gradle.kts`.
 
 ## Layout
 
-- `addon/` the BlueMap enable and disable lifecycle and the per-world scan pass
+- `WorldScanAddon`, `WorldScanPlugin`, `WorldScanNeoForgeMod` the entrypoints; their metadata files
+  are in `src/main/resources/`
+- `addon/` the BlueMap enable and disable lifecycle, the one-start guard and the per-world scan pass
 - `region/`, `chunk/` reading region files and the chunk NBT
 - `scan/`, `state/` the incremental scan, its pacing and the stored scan state
 - `biome/`, `layer/`, `bluemap/` building the layers, storing them in a map's asset storage and

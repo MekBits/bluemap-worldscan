@@ -1,0 +1,16 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "MIT"
+
+[[mods]]
+modId = "bluemap_worldscan"
+version = "${version}"
+displayName = "BlueMap WorldScan"
+description = "Shows the structures and biomes stored in the world's chunks as BlueMap layers."
+
+[[dependencies.bluemap_worldscan]]
+modId = "bluemap"
+type = "required"
+versionRange = "[5.29,)"
+ordering = "NONE"
+side = "BOTH"
