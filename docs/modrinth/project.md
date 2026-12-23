@@ -1,7 +1,7 @@
 # Modrinth listing
 
 The values for the project form. [description.md](description.md) is the project description and
-[version-1.2.0.md](version-1.2.0.md) the version changelog.
+[version-1.3.0.md](version-1.3.0.md) the version changelog.
 
 ## Project
 
@@ -17,32 +17,29 @@ The values for the project form. [description.md](description.md) is the project
 | Issues | https://github.com/MekBits/bluemap-worldscan/issues |
 | Wiki | https://github.com/MekBits/bluemap-worldscan#readme |
 
-## Version 1.2.0
+## Version 1.3.0
 
 | Field | Value |
 |---|---|
-| Version number | `1.2.0` |
-| Title | BlueMap World Scan 1.2.0 |
+| Version number | `1.3.0` |
+| Title | BlueMap World Scan 1.3.0 |
 | Release channel | Release |
-| File | `bluemap-worldscan-1.2.0.jar` from the GitHub release `v1.2.0` |
+| File | `bluemap-worldscan-1.3.0.jar` from the GitHub release `v1.3.0` |
 | Game versions | 26.1, 26.1.1, 26.1.2, 26.2, 26.3 |
-| Loaders | None fits this jar yet, see [Loaders](#loaders) |
+| Loaders | Fabric, NeoForge, Paper |
 | Dependencies | [BlueMap](https://modrinth.com/plugin/bluemap), required |
 
-26.4 is left out: the release has not been run against a 26.4 world, and it has no colour of its
-own for the new Ice Caves biome.
+26.4 is left out: the addon has not been run against a 26.4 world, and it has no colour of its own
+for the new Ice Caves biome.
 
 ## Loaders
 
-Modrinth refuses a primary jar that has no metadata for the chosen loader. This jar has only
-`bluemap.addon.json`:
+The jar was run as a Fabric mod, a NeoForge mod and a Paper plugin on Minecraft 26.3 with BlueMap
+5.29.
 
-- Fabric (`fabric.mod.json`) and the plugin loaders (`plugin.yml`) refuse it.
-- NeoForge and Forge accept it, only because it has a Java manifest. Users would then expect it to
-  work from `mods`, and it does not.
-
-BlueMap loads addons only from its `packs` folder, so adding metadata alone does not make the jar
-work from `mods` or `plugins`. That needs an entry point for each loader.
+- Do not tick Forge. Modrinth would accept the jar, but on Forge it works only from BlueMap's
+  `packs` folder.
+- Spigot and Folia are left out: the jar has not been run on them.
 
 ## Disclosures
 

@@ -18,15 +18,16 @@ It reads the region files of your world. It does not calculate anything from the
 
 ## Install
 
-**Put the jar in BlueMap's `packs` folder, not in `mods` or `plugins`.**
+| Server | Put the jar in |
+|---|---|
+| Fabric, NeoForge | `mods/` |
+| Paper | `plugins/` |
+| Forge | `config/bluemap/packs/` |
+| BlueMap CLI | `config/packs/` |
 
-- Fabric, Forge, NeoForge: `config/bluemap/packs/`
-- Paper, Spigot: `plugins/BlueMap/packs/`
-- BlueMap CLI: `config/packs/`
+The jar also works from BlueMap's `packs` folder on Fabric, NeoForge and Paper. Put it in one place only, then restart the server or the CLI. To update, replace the jar, and never keep two versions.
 
-Then restart the server or the CLI. To update, replace the jar, and never keep two versions in `packs`.
-
-If two BlueMap instances share one map storage, for example a plugin and a CLI container, only one of them may scan. Before you add the jar to the other one, create `bluemap-worldscan/config.json` next to its `packs` folder with `{ "scan": false }`.
+If two BlueMap instances share one map storage, for example a plugin and a CLI container, only one of them may scan. Before you add the jar to the other one, create `bluemap-worldscan/config.json` in its BlueMap config folder (`config/bluemap/`, `plugins/BlueMap/` or `config/`) with `{ "scan": false }`.
 
 ## Before you install
 
