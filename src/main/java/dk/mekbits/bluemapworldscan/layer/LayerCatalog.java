@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
- * The structure layers of Minecraft up to 26.3, in sidebar order, and the rule that sends a
+ * The structure layers of Minecraft up to 26.4, in sidebar order, and the rule that sends a
  * structure id to its layer.
  *
  * <p>A layer owns the ids {@code minecraft:<layer id>} and {@code minecraft:<layer id>_<variant>},

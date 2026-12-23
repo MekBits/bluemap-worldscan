@@ -86,7 +86,7 @@ public final class StructureIds {
         return legacy != null ? legacy : ResourceNames.qualified(lowerCased);
     }
 
-    /** Whether the id is a structure of Minecraft 26.3. */
+    /** Whether the id is a structure of Minecraft 26.4. */
     public static boolean known(String id) {
         return KNOWN.contains(id);
     }

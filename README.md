@@ -221,7 +221,7 @@ villages, `mineshaft` has the badlands mineshaft, `ruined_portal` has the nether
 portals, and `ocean_ruin` and `shipwreck` hold their variants too.
 
 A structure id the addon does not know (from a datapack, or from a Minecraft version newer than
-26.3) gets a layer of its own, named from the id: `some_pack:big_tower` becomes "Big tower
+26.4) gets a layer of its own, named from the id: `some_pack:big_tower` becomes "Big tower
 (some_pack)" with the layer id `some_pack_big_tower`. It has no icon and starts switched off like the
 others; put `some_pack_big_tower` in `structures.shownLayers` to start it switched on. The unknown id
 is also listed in the log after the scan.
