@@ -534,6 +534,21 @@ class AddonLifecycleTest {
     }
 
     @Test
+    void anEnableThatBlueMapDeliversAfterStopStartsNothing() throws Exception {
+        Path folder = addonFolder("addon", null);
+        InMemoryBlueMapMap map = new InMemoryBlueMapMap("overworld");
+        FakeBlueMap plugin = api(true, TestWorlds.withMonument(temp.resolve("world")), map);
+        AddonLifecycle lifecycle = lifecycle(folder);
+        lifecycle.stop();
+
+        lifecycle.onEnable(plugin);
+
+        assertFalse(plugin.worldsWereRead(), "a stopped addon does not touch BlueMap");
+        assertEquals(Set.of(), listing(folder));
+        assertTrue(map.getMarkerSets().isEmpty());
+    }
+
+    @Test
     void theCommandLineWaitsForTheScanSoThatItsFinalSaveHoldsTheLayers() throws IOException {
         InMemoryBlueMapMap map = new InMemoryBlueMapMap("overworld");
         FakeBlueMap commandLine = api(false, TestWorlds.withChunks(temp.resolve("world"), 60), map);

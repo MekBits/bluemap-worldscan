@@ -49,10 +49,16 @@ public final class FakeBlueMap extends BlueMapAPI {
 
     private final List<BlueMapWorld> worlds;
     private final boolean platformIsPlugin;
+    private volatile boolean worldsRead;
 
     public FakeBlueMap(boolean platformIsPlugin, FakeWorld... worlds) {
         this.platformIsPlugin = platformIsPlugin;
         this.worlds = List.of(worlds);
+    }
+
+    /** Whether {@link #getWorlds} has been called. */
+    public boolean worldsWereRead() {
+        return worldsRead;
     }
 
     /** Makes this the running BlueMap, which calls the registered enable listeners. */
@@ -90,6 +96,7 @@ public final class FakeBlueMap extends BlueMapAPI {
 
     @Override
     public Collection<BlueMapWorld> getWorlds() {
+        worldsRead = true;
         return worlds;
     }
 

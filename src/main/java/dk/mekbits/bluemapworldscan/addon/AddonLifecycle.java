@@ -56,6 +56,7 @@ public final class AddonLifecycle {
     private volatile Future<?> lastEnable = CompletableFuture.completedFuture(null);
     private volatile boolean commandLine;
     private @Nullable ScheduledFuture<?> refresh;
+    private boolean stopped;
 
     public AddonLifecycle(Path folder, String addonVersion) {
         this(folder, addonVersion, TimeUnit.MINUTES,
@@ -86,6 +87,9 @@ public final class AddonLifecycle {
     public void stop() {
         BlueMapAPI.unregisterListener(enableListener);
         BlueMapAPI.unregisterListener(disableListener);
+        synchronized (this) {
+            stopped = true;
+        }
         stopScan();
         // Not shutdownNow: an interrupt closes a region file channel in the middle of a read.
         worker.shutdown();
@@ -100,7 +104,12 @@ public final class AddonLifecycle {
         scanCancel.cancel();
     }
 
-    void onEnable(BlueMapAPI api) {
+    // Synchronized so that stop() waits for an enable under way: Paper closes the addon's classloader after it.
+    synchronized void onEnable(BlueMapAPI api) {
+        // BlueMap copies its listeners before it calls them, so an enable can arrive after stop().
+        if (stopped) {
+            return;
+        }
         commandLine = isCommandLine(api);
         List<CapturedWorld> worlds = capture(api);
         CancellationToken cancel = new CancellationToken();
